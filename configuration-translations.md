@@ -180,6 +180,27 @@ The override implementation binds the `LanguageManagerOverrides` section in `app
 | `Translation.ForceRetranslation` | Forces translation of existing branches and takes precedence over the skip option. Defaults to `false`. |
 | `UrlSegments.DefaultMode` and `UrlSegments.Languages` | Selects the URL segment behavior. Exact language codes take precedence, followed by the two-letter language code and then the default mode. |
 
+#### Preserve a property with `[IgnoreTranslation]`
+
+Add `[IgnoreTranslation]` to a model property to copy its source-language value to the target language branch during LanguageManager translation. The attribute is available in the `Epicweb.Optimizely.AIAssistant.LanguageManager` namespace and works on language-specific page and block properties, as well as on `string` and `XhtmlString` properties of items in an Optimizely `PropertyList<T>`.
+
+For example, this accordion item keeps its original `Title` and translates its `Description`.
+
+```csharp
+using EPiServer.Core;
+using Epicweb.Optimizely.AIAssistant.LanguageManager;
+
+public class Accordion
+{
+    [IgnoreTranslation]
+    public string Title { get; set; }
+
+    public XhtmlString Description { get; set; }
+}
+```
+
+#### URL segments
+
 The checked override implementation supports these modes for `PageURLSegment`.
 
 - `Default` translates the source URL segment and formats it using the CMS URL rules.
