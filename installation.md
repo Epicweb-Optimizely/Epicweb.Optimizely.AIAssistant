@@ -153,7 +153,7 @@ See [Chat Instructions Guide](chat-instructions.md) for more details.
 
 ## Administration and SEO Manager access
 
-Assign `AIEditors` or `WebAdmins` to give a user access to the AI Assistant administration pages. To give another CMS role access to SEO Manager, enable `EnableSeoManager` and add the role to `AIAssistantSEOManager` under `Epicweb:AIAssistant` in `appsettings.json`. See [admin roles and configuration examples](admin-features.md#accessing-administration).
+Assign `AIEditors` or `WebAdmins` to give a user access to the AI Assistant administration pages. To give another CMS role access to SEO Manager, enable `EnableSeoManager` and add the role to `SEOManagerAccessRoles` under `Epicweb:AIAssistant` in `appsettings.json`. See [admin roles and configuration examples](admin-features.md#accessing-administration).
 
 ## Further Configurations
 

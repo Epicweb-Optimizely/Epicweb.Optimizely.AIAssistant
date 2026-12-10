@@ -1,6 +1,6 @@
-# Epicweb SEO Manager for Optimizely CMS
+# Epicweb SEO & Accessibility Manager for Optimizely CMS
 
-SEO Manager is part of Epicweb AI Assistant. It lets editors scan a site or a section of the page tree for missing or overly long SEO titles and meta descriptions, review AI suggestions based on the page content, and save the changes as Optimizely drafts.
+Scan pages for missing or overly long SEO metadata, edit titles and descriptions, and run WCAG accessibility checks in the Optimizely CMS preview. AI suggestions are available when an AI provider is configured.
 
 ## Screen shots
 
@@ -18,40 +18,72 @@ SEO Manager is part of Epicweb AI Assistant. It lets editors scan a site or a se
 <img width="386" height="815" alt="image" src="https://github.com/user-attachments/assets/92bd894f-4ad5-41e7-9591-3f4c08146bd3" />
 
 
-## Enable SEO Manager
+## Choose an installation path
 
-SEO Manager works with AI Chat turned off. If this is the site's first AI Assistant feature, install the `Epicweb.Optimizely.AIAssistant` NuGet package for your CMS version and register it in startup. If the site already calls `AddAIAssistant()`, reuse that registration. It includes SignalR and the background scan service. See the [package installation guide](installation.md).
+| What you need | Package and setup |
+| --- | --- |
+| SEO and WCAG tools on a site without AI Assistant | Install `Epicweb.Optimizely.SeoWcagManager` and call `AddSEOWcagManager`. |
+| SEO and WCAG tools on a site that already uses AI Assistant | Keep `Epicweb.Optimizely.AIAssistant` and enable the tools in your existing registration. The SEO/WCAG package is optional because AI Assistant already includes both tools. |
+
+### Use the SEO/WCAG package on its own
+
+Install `Epicweb.Optimizely.SeoWcagManager` **12.x** for CMS 12 or **13.x** for CMS 13. The package brings in the matching AI Assistant dependency and handles service registration through `AddSEOWcagManager`.
 
 ```csharp
-using Epicweb.Optimizely.AIAssistant;
+using Epicweb.Optimizely.SeoWcagManager;
 
-// In ConfigureServices
-services.AddAIAssistant();
+services.AddSEOWcagManager(enableAccessibility: true, enableAI: false);
 ```
 
-Merge the following setting into `appsettings.json`. You can leave `EnableChat` at its default of `false`.
+This enables SEO Manager and WCAG Checker without AI credentials or any required `appsettings.json` entries. To use AI suggestions, set `enableAI: true` and configure your provider. [AI provider configuration](configuration.md#azure-open-ai-provider)
+
+### Enable the tools in an existing AI Assistant installation
+
+Keep your existing `AddAIAssistant()` call and merge these settings into `appsettings.json`.
 
 ```json
 {
   "Epicweb": {
     "AIAssistant": {
-      "EnableSeoManager": true
+      "EnableSeoManager": true,
+      "EnableWcagChecker": true,
+      "EnableAIForSeoManager": false
     }
   }
 }
 ```
 
-Before running a scan, [map the site's SEO properties](#map-your-existing-seo-properties). Scanning checks those fields locally. To use **Analyse and suggest** or **Generate**, also configure the site's AI provider and credentials.
+Set `EnableAIForSeoManager` to `true` if you want SEO suggestions from your configured AI provider. AI Chat can stay disabled.
+
+For either installation path, [map the site's SEO properties](#map-your-existing-seo-properties) before running an SEO scan.
+
+### Configure WCAG Checker
+
+WCAG Checker runs axe-core against the CMS page preview. By default it checks the page body and excludes `header`, `footer`, and `nav`. Add an optional `WcagChecker` section under `Epicweb:AIAssistant` to adjust the scope or rules.
+
+```json
+"WcagChecker": {
+  "context": {
+    "exclude": ["header", "footer", ".aside", "nav"]
+  }
+}
+```
+
+The `exclude` array replaces the default exclusions. Use `context.include` to select areas such as `main`, and `runOptions.runOnly` or `runOptions.rules` to adjust the axe rules. [axe-core API documentation](https://github.com/dequelabs/axe-core/blob/v4.14.0/doc/API.md)
 
 ### Configure live scan updates
 
-SEO Manager and AI Chat share the same SignalR hub. If the site already calls `MapAIAssistantHub(...)` for chat, that mapping also serves SEO Manager. On a site without a hub mapping, add this line to the existing `app.UseEndpoints(endpoints => { ... })` block for live updates.
+SEO Manager and AI Chat share the same SignalR hub. If the site already calls `MapAIAssistantHub(...)` for chat, that mapping also serves SEO Manager. On a site without a hub mapping, add one of these calls to the existing `app.UseEndpoints(endpoints => { ... })` block.
 
 ```csharp
+// With the SEO/WCAG package
+endpoints.MapSEOWcag();
+
+// With AI Assistant
 endpoints.MapAIAssistantHub();
 ```
 
-The default path is `/epicweb-progresshub`. For a custom path, use `endpoints.MapAIAssistantHub("/edit/epicweb-hub");` in place of the call above. Passing the path to the method configures both the server route and the URL sent to the browser. Setting `SignalRHubPath` in `appsettings.json` alone leaves the server route at its default.
+The default path is `/epicweb-progresshub`. For a custom path, pass it to the method you use, for example `endpoints.MapSEOWcag("/edit/epicweb-hub");`. Passing the path to the method configures both the server route and the URL sent to the browser. Setting `SignalRHubPath` in `appsettings.json` alone leaves the server route at its default.
 
 The browser fetches scan status and results over HTTP every two seconds. A hub notification triggers an earlier refresh. Scans therefore still work when the hub is unavailable. To use WebSockets, enable WebSocket support on the host and allow connection upgrades through any reverse proxy on the hub path. The SEO Manager view loads the SignalR client from `cdnjs.cloudflare.com`, so the editor's browser and the site's content security policy must allow that script for live updates.
 
@@ -61,7 +93,7 @@ On a load-balanced CMS, route the editor's scan requests to the same application
 
 Access to SEO Manager lets users open the feature. Optimizely checks the user's CMS permissions on each page.
 
-Users in `AIEditors` or `WebAdmins` can open **SEO Manager** from the **AI Assistant** menu. Grant additional roles access through `Epicweb:AIAssistant:AIAssistantSEOManager`. The shared hub accepts `AIEditors`, `WebEditors`, `WebAdmins`, `CmsAdmins`, and `CmsEditors`. A user with only a custom SEO role receives scan updates through HTTP polling. See [Granting SEO Manager access](admin-features.md#granting-seo-manager-access).
+Users in `AIEditors` or `WebAdmins` can open **SEO Manager** from the **AI Assistant** menu. Grant additional roles access through `Epicweb:AIAssistant:SEOManagerAccessRoles`. The shared hub accepts `AIEditors`, `WebEditors`, `WebAdmins`, `CmsAdmins`, and `CmsEditors`. A user with only a custom SEO role receives scan updates through HTTP polling. See [Granting SEO Manager access](admin-features.md#granting-seo-manager-access).
 
 | Action | Required CMS permissions |
 | --- | --- |

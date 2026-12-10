@@ -11,7 +11,7 @@ The packages support Optimizely CMS 12 and CMS 13. See [Installation](installati
 - [License](license.md) (Free for evaluation, premium plan for Production use)
 - Payment plans ([Read FAQ](faq.md))
 - [User Manual](user-manual.md)
-- [SEO Manager](seo-manager.md)
+- [SEO & Accessibility Manager](SEO-Accessibility-manager.md)
 - [Change log](change-log.md)
 - **[AI Chat - Getting Started](chat-instructions.md)** ⭐ NEW
 - **[AI Tools - Function Calling and MCP](tools.md)** ⭐ NEW

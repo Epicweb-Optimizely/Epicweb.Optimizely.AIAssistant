@@ -41,20 +41,21 @@ services.AddAuthorization(options =>
 
 ### Granting SEO Manager access
 
-Set `EnableSeoManager` to `true` to enable SEO Manager. Users with admin access can use it. To grant SEO Manager access to additional CMS roles, list them in `Epicweb:AIAssistant:AIAssistantSEOManager` in `appsettings.json`. This example grants access to users in `WebEditors`.
+Set `EnableSeoManager` to `true` to enable SEO Manager. Users with admin access can use it. To grant SEO Manager access to additional CMS roles, list them in `Epicweb:AIAssistant:SEOManagerAccessRoles` in `appsettings.json`. This example grants access to users in `WebEditors`.
+
 
 ```json
 {
   "Epicweb": {
     "AIAssistant": {
       "EnableSeoManager": true,
-      "AIAssistantSEOManager": ["WebEditors"]
+      "SEOManagerAccessRoles": ["WebEditors"]
     }
   }
 }
 ```
 
-Users who qualify through the configured SEO roles alone see only **SEO Manager** in the **AI Assistant** menu. The `AIAssistantSeoManagerAccess` policy applies the same requirements to the SEO Manager page and API. If the role list is omitted or empty, SEO Manager is available to admin users only. See [SEO Manager content permissions](seo-manager.md#content-permissions) for the CMS rights each action requires.
+Users who qualify through the configured SEO roles alone see only **SEO Manager** in the **AI Assistant** menu. The `SEOManagerAccess` authorization policy applies the same requirements to the SEO Manager page and API. If the role list is omitted or empty, SEO Manager is available to admin users only. See [SEO Manager content permissions](SEO-Accessibility-manager.md#content-permissions) for the CMS rights each action requires.
 
 ---
 

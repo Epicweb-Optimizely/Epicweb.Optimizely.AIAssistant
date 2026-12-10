@@ -98,9 +98,9 @@ Administration pages use the `AIAssistantAdminAccess` policy. Under `Epicweb:AIA
 | Setting under `Epicweb:AIAssistant` | Default | Effect |
 | --- | --- | --- |
 | `EnableSeoManager` | `false` | Enables the SEO Manager page and API. |
-| `AIAssistantSEOManager` | `[]` | Adds CMS roles that can open SEO Manager when it is enabled. `AIEditors` and `WebAdmins` already qualify. |
+| `SEOManagerAccessRoles` | `[]` | Adds CMS roles that can open SEO Manager when it is enabled. `AIEditors` and `WebAdmins` already qualify. |
 
-See [Granting SEO Manager access](admin-features.md#granting-seo-manager-access) for the JSON configuration and [Content permissions](seo-manager.md#content-permissions) for the rights on individual CMS pages.
+See [Granting SEO Manager access](admin-features.md#granting-seo-manager-access) for the JSON configuration and [Content permissions](SEO-Accessibility-manager.md#content-permissions) for the rights on individual CMS pages.
 
 ### Configure AutoSuggest
 
